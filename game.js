@@ -84,6 +84,16 @@ const ADVANCED_LEVEL_NAMES = [
   "MASTER'S SOLENOID",
 ];
 
+function createSequence(levelId, passIndex, length, nodeCount) {
+  const sequence = [];
+  for (let step = 0; step < length; step++) {
+    let node = (levelId * 17 + passIndex * 11 + step * 7 + Math.floor((step * step) / 3)) % nodeCount;
+    if (node === sequence[step - 1]) node = (node + 1) % nodeCount;
+    sequence.push(node);
+  }
+  return sequence;
+}
+
 for (let id = 3; id <= 10; id++) {
   const difficulty = id - 2;
   const totalPasses = 4 + Math.floor(difficulty / 2);
@@ -101,9 +111,7 @@ for (let id = 3; id <= 10; id++) {
     hasWeights: true,
     weightCount: Math.min(7, 5 + Math.floor(difficulty / 3)),
     sequences: Array.from({ length: totalPasses }, (_, passIndex) =>
-      Array.from({ length: sequenceLength }, (_, step) =>
-        (id * 17 + passIndex * 11 + step * 7 + Math.floor((step * step) / 3)) % 4
-      )
+      createSequence(id, passIndex, sequenceLength, 4)
     ),
   };
 }
