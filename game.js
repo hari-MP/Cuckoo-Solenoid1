@@ -123,6 +123,7 @@ const gameState = {
   screen: "title", // "title" | "playing" | "level_clear" | "win" | "lose"
   level: 1,
   score: 0,
+  bestScore: 0,
   combo: 1,
   maxCombo: 1,
   timer: 34.0,
@@ -162,6 +163,28 @@ const gameState = {
   dragMoved: false,
   uiButtons: [],
 };
+
+function loadBestScore() {
+  try {
+    const score = Number(window.localStorage.getItem("cuckooSolenoidBestScore"));
+    return Number.isFinite(score) && score > 0 ? score : 0;
+  } catch (error) {
+    console.warn("Unable to load the saved best score.", error);
+    return 0;
+  }
+}
+
+function saveBestScore() {
+  if (gameState.score <= gameState.bestScore) return;
+  gameState.bestScore = gameState.score;
+  try {
+    window.localStorage.setItem("cuckooSolenoidBestScore", String(gameState.bestScore));
+  } catch (error) {
+    console.warn("Unable to save the best score.", error);
+  }
+}
+
+gameState.bestScore = loadBestScore();
 
 // ---------------------------------------------------------------------------
 // Pre-rendered Clockmaker Attic Backdrop (Offscreen Canvas)
@@ -404,11 +427,13 @@ function advanceSequence(hitLock, pulse) {
     gameState.maxCombo = Math.max(gameState.maxCombo, gameState.combo);
     const pts = 150 * gameState.combo;
     gameState.score += pts;
+    saveBestScore();
     addFloatingText(hitLock.centerX, hitLock.y + 68, `CHIME x${gameState.combo}! +${pts}`, "#ffd86b");
   } else {
     gameState.combo = 1;
     const pts = 75;
     gameState.score += pts;
+    saveBestScore();
     addFloatingText(hitLock.centerX, hitLock.y + 68, `OFF-BEAT +${pts}`, "#9fd8e6");
   }
 
@@ -427,6 +452,7 @@ function advanceSequence(hitLock, pulse) {
       gameState.timer = Math.min(gameState.maxTimer, gameState.timer + cfg.cleanPassBonus);
       gameState.timerFlash = 1.0;
       gameState.score += 300 * gameState.combo;
+      saveBestScore();
       addFloatingText(
         670,
         280,
