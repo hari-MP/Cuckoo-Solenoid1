@@ -1164,6 +1164,11 @@ function drawHUD() {
 
   // Interactive HUD buttons (Restart & Mute)
   gameState.uiButtons = [];
+  drawButton(W - 342, 14, 100, 36, gameState.paused ? "Resume (P)" : "Pause (P)", () => {
+    gameState.paused = !gameState.paused;
+    gameState.draggingNode = null;
+    gameState.keys = {};
+  });
   drawButton(W - 230, 14, 100, 36, "Restart (R)", () => startLevel(gameState.level, gameState.level === 1));
   drawButton(W - 118, 14, 98, 36, sound.muted ? "Muted (M)" : "Sound (M)", () => sound.toggleMute());
 
@@ -1180,7 +1185,7 @@ function drawHUD() {
   ctx.fillStyle = "#cbb084";
   ctx.font = "14px Georgia, serif";
   ctx.fillText(
-    "Click Node or 1–4 / Space: Pulse   |   A / D or ← / → or Drag: Slide Carriage   |   R: Instant Restart   |   M: Mute",
+    "Click Node or 1–4 / Space: Pulse   |   A / D or ← / → or Drag: Slide   |   P: Pause   |   R: Restart   |   M: Mute",
     W / 2,
     H - 21
   );
