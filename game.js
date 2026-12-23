@@ -1476,7 +1476,7 @@ function getCanvasPos(e) {
   };
 }
 
-canvas.addEventListener("mousedown", (e) => {
+canvas.addEventListener("pointerdown", (e) => {
   sound.ensureContext();
   const pos = getCanvasPos(e);
 
@@ -1507,7 +1507,7 @@ canvas.addEventListener("mousedown", (e) => {
   }
 });
 
-window.addEventListener("mousemove", (e) => {
+window.addEventListener("pointermove", (e) => {
   if (gameState.draggingNode === null || gameState.screen !== "playing" || gameState.paused) return;
   const pos = getCanvasPos(e);
   const c = gameState.carriages[gameState.draggingNode];
@@ -1520,7 +1520,7 @@ window.addEventListener("mousemove", (e) => {
   c.x = newX;
 });
 
-window.addEventListener("mouseup", () => {
+window.addEventListener("pointerup", () => {
   if (gameState.draggingNode !== null) {
     if (!gameState.dragMoved && gameState.screen === "playing") {
       fireSolenoid(gameState.draggingNode);
