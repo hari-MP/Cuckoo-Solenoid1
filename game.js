@@ -1105,6 +1105,14 @@ function drawHUD() {
   ctx.font = "14px Georgia, serif";
   ctx.fillText(`Score: ${gameState.score}`, 20, 46);
 
+  ctx.fillStyle = "#8f7654";
+  ctx.font = "9px Georgia, serif";
+  ctx.fillText("CAMPAIGN", 20, 59);
+  for (let level = 1; level <= 10; level++) {
+    ctx.fillStyle = level <= gameState.level ? "#d4a652" : "#49351f";
+    ctx.fillRect(83 + (level - 1) * 13, 56, 10, 6);
+  }
+
   // Center: Countdown Timer
   ctx.textAlign = "center";
   const lowTime = gameState.timer <= 8.0;
