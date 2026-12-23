@@ -121,6 +121,7 @@ for (let id = 3; id <= 10; id++) {
 // ---------------------------------------------------------------------------
 const gameState = {
   screen: "title", // "title" | "playing" | "level_clear" | "win" | "lose"
+  paused: false,
   level: 1,
   score: 0,
   bestScore: 0,
@@ -286,6 +287,7 @@ function startLevel(levelNum, resetScore = false) {
   }
 
   gameState.screen = "playing";
+  gameState.paused = false;
   gameState.level = levelNum;
   gameState.combo = 1;
   gameState.timer = cfg.startTimer;
@@ -388,7 +390,7 @@ function startLevel(levelNum, resetScore = false) {
 // Gameplay Actions
 // ---------------------------------------------------------------------------
 function fireSolenoid(nodeIndex) {
-  if (gameState.screen !== "playing") return;
+  if (gameState.screen !== "playing" || gameState.paused) return;
   const carriage = gameState.carriages[nodeIndex];
   if (!carriage) return;
 
@@ -540,11 +542,11 @@ function update(dt) {
   // Pendulum animates on Title and Playing screens
   const cfg = LEVELS[gameState.level];
   const freq = gameState.screen === "playing" ? cfg.pendulumFreq : 1.35;
-  gameState.pendulumTime += dt * freq;
+  if (!gameState.paused) gameState.pendulumTime += dt * freq;
   const sinVal = Math.sin(gameState.pendulumTime);
   gameState.pendulumAngle = sinVal * 0.56; // ±32 degrees
 
-  if (gameState.screen !== "playing") return;
+  if (gameState.screen !== "playing" || gameState.paused) return;
 
   // Timer countdown
   gameState.timer -= dt;
@@ -1332,7 +1334,17 @@ function render() {
   }
 
   // 6. Screen Overlays
-  if (gameState.screen === "title") {
+  if (gameState.paused) {
+    drawOverlayModal(
+      "CLOCK PAUSED",
+      "The clockwork is safely waiting",
+      ["Press P or choose Resume to continue."],
+      [
+        { label: "Resume (P)", w: 170, primary: true, onClick: () => { gameState.paused = false; } },
+        { label: "Restart Level", w: 180, primary: false, onClick: () => startLevel(gameState.level) },
+      ]
+    );
+  } else if (gameState.screen === "title") {
     drawOverlayModal(
       "CUCKOO SOLENOID",
       "Clockmaker Attic Edition • G0516",
@@ -1471,7 +1483,7 @@ canvas.addEventListener("mousedown", (e) => {
     }
   }
 
-  if (gameState.screen !== "playing") return;
+  if (gameState.screen !== "playing" || gameState.paused) return;
 
   // Check solenoid carriages for drag or click-to-pulse
   for (const c of gameState.carriages) {
@@ -1491,7 +1503,7 @@ canvas.addEventListener("mousedown", (e) => {
 });
 
 window.addEventListener("mousemove", (e) => {
-  if (gameState.draggingNode === null || gameState.screen !== "playing") return;
+  if (gameState.draggingNode === null || gameState.screen !== "playing" || gameState.paused) return;
   const pos = getCanvasPos(e);
   const c = gameState.carriages[gameState.draggingNode];
   if (!c) return;
@@ -1521,6 +1533,13 @@ window.addEventListener("keydown", (e) => {
     return;
   }
 
+  if (e.code === "KeyP" && gameState.screen === "playing") {
+    gameState.paused = !gameState.paused;
+    gameState.draggingNode = null;
+    gameState.keys = {};
+    return;
+  }
+
   if (e.code === "KeyR") {
     if (gameState.screen === "title" || gameState.screen === "win") {
       startLevel(1, true);
@@ -1542,7 +1561,7 @@ window.addEventListener("keydown", (e) => {
     return;
   }
 
-  if (gameState.screen !== "playing") return;
+  if (gameState.screen !== "playing" || gameState.paused) return;
 
   if (e.code === "Space") {
     e.preventDefault();
