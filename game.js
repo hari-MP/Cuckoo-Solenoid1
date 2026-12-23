@@ -73,6 +73,41 @@ const LEVELS = {
   },
 };
 
+const ADVANCED_LEVEL_NAMES = [
+  "BRASSWORKS",
+  "GEAR MAZE",
+  "WEIGHTFALL",
+  "CHIME FOUNDRY",
+  "IRON ORRERY",
+  "CLOCKMAKER'S TRIAL",
+  "MIDNIGHT ESCAPEMENT",
+  "MASTER'S SOLENOID",
+];
+
+for (let id = 3; id <= 10; id++) {
+  const difficulty = id - 2;
+  const totalPasses = 4 + Math.floor(difficulty / 2);
+  const sequenceLength = 5 + Math.floor(difficulty / 2);
+  LEVELS[id] = {
+    id,
+    name: `LEVEL ${id}: ${ADVANCED_LEVEL_NAMES[id - 3]}`,
+    subtitle: `${sequenceLength}-Step Sequence • ${Math.min(7, 5 + Math.floor(difficulty / 3))} Moving Weights`,
+    nodeCount: 4,
+    totalPasses,
+    startTimer: 40 + difficulty * 2,
+    cleanPassBonus: 6 + difficulty * 0.4,
+    pendulumFreq: 1.85 + difficulty * 0.1,
+    sweetSpotThreshold: Math.max(0.1, 0.22 - difficulty * 0.014),
+    hasWeights: true,
+    weightCount: Math.min(7, 5 + Math.floor(difficulty / 3)),
+    sequences: Array.from({ length: totalPasses }, (_, passIndex) =>
+      Array.from({ length: sequenceLength }, (_, step) =>
+        (id * 17 + passIndex * 11 + step * 7 + Math.floor((step * step) / 3)) % 4
+      )
+    ),
+  };
+}
+
 // ---------------------------------------------------------------------------
 // Custom Game State
 // ---------------------------------------------------------------------------
@@ -283,7 +318,7 @@ function startLevel(levelNum, resetScore = false) {
     });
   }
 
-  // Spawn unsynchronized cast-iron cuckoo weights for Level 2
+  // Spawn unsynchronized cast-iron cuckoo weights for advanced levels
   gameState.weights = [];
   if (cfg.hasWeights) {
     const weightConfigs = [
@@ -293,9 +328,11 @@ function startLevel(levelNum, resetScore = false) {
       { lane: 3, offsetX: 10, baseY: 245, amp: 145, speed: 2.28, phase: 4.8 },
       // Extra wandering mid-weight between lanes 1 & 2
       { lane: 1.5, offsetX: 0, baseY: 210, amp: 135, speed: 1.35, phase: 2.6 },
+      { lane: 0.5, offsetX: 0, baseY: 270, amp: 125, speed: 1.9, phase: 0.9 },
+      { lane: 2.5, offsetX: 0, baseY: 260, amp: 140, speed: 2.15, phase: 5.5 },
     ];
 
-    weightConfigs.forEach((wc, idx) => {
+    weightConfigs.slice(0, cfg.weightCount || 5).forEach((wc, idx) => {
       const wx = rigLeft + laneWidth * (wc.lane + 0.5) + wc.offsetX;
       gameState.weights.push({
         id: idx,
@@ -308,7 +345,7 @@ function startLevel(levelNum, resetScore = false) {
         swaySpeed: 0.9 + idx * 0.22,
         baseY: wc.baseY,
         amp: wc.amp,
-        speed: wc.speed,
+        speed: wc.speed * (1 + Math.max(0, levelNum - 2) * 0.045),
         phase: wc.phase,
         hitFlash: 0,
       });
@@ -398,10 +435,10 @@ function advanceSequence(hitLock, pulse) {
     if (gameState.passesLeft <= 0) {
       // Level Cleared!
       sound.playWin();
-      if (gameState.level === 1) {
-        gameState.screen = "level_clear";
-      } else {
+      if (gameState.level >= 10) {
         gameState.screen = "win";
+      } else {
+        gameState.screen = "level_clear";
       }
       return;
     }
@@ -1279,20 +1316,21 @@ function render() {
       ]
     );
   } else if (gameState.screen === "level_clear") {
+    const nextLevel = LEVELS[gameState.level + 1];
     drawOverlayModal(
-      "LEVEL 1 COMPLETE!",
-      "Apprentice Rig Calibrated",
+      `LEVEL ${gameState.level} COMPLETE!`,
+      `${LEVELS[gameState.level].name.replace(`LEVEL ${gameState.level}: `, "")} Calibrated`,
       [
         `Score: ${gameState.score}   •   Max Combo: x${gameState.maxCombo}`,
         `Time Remaining: ${gameState.timer.toFixed(1)}s`,
-        "Next: 4 Solenoid Nodes + Unsynchronized Cast-Iron Weights!",
+        `Next: ${nextLevel.name} • ${nextLevel.subtitle}`,
       ],
       [
         {
-          label: "Start Level 2",
+          label: `Start Level ${gameState.level + 1}`,
           w: 190,
           primary: true,
-          onClick: () => startLevel(2, false),
+          onClick: () => startLevel(gameState.level + 1, false),
         },
         {
           label: "Replay Level 1",
@@ -1310,6 +1348,7 @@ function render() {
         `Final Score: ${gameState.score}`,
         `Peak Combo: x${gameState.maxCombo}`,
         `Time Remaining: ${gameState.timer.toFixed(1)}s`,
+        "The full ten-level campaign is complete!",
       ],
       [
         {
@@ -1319,10 +1358,10 @@ function render() {
           onClick: () => startLevel(1, true),
         },
         {
-          label: "Replay Level 2",
+          label: "Replay Level 10",
           w: 175,
           primary: false,
-          onClick: () => startLevel(2, false),
+          onClick: () => startLevel(10, false),
         },
       ]
     );
@@ -1440,9 +1479,7 @@ window.addEventListener("keydown", (e) => {
   }
 
   if (e.code === "KeyR") {
-    if (gameState.screen === "title") {
-      startLevel(1, true);
-    } else if (gameState.screen === "win") {
+    if (gameState.screen === "title" || gameState.screen === "win") {
       startLevel(1, true);
     } else {
       startLevel(gameState.level, gameState.level === 1);
@@ -1458,7 +1495,7 @@ window.addEventListener("keydown", (e) => {
 
   if (gameState.screen === "level_clear" && (e.code === "Enter" || e.code === "Space")) {
     e.preventDefault();
-    startLevel(2, false);
+    startLevel(gameState.level + 1, false);
     return;
   }
 
