@@ -1129,7 +1129,7 @@ function drawHUD() {
   ctx.fillText(cfg.name, 20, 22);
   ctx.fillStyle = "#c9a66b";
   ctx.font = "14px Georgia, serif";
-  ctx.fillText(`Score: ${gameState.score}`, 20, 46);
+  ctx.fillText(`Score: ${gameState.score}  •  Best: ${gameState.bestScore}`, 20, 46);
 
   ctx.fillStyle = "#8f7654";
   ctx.font = "9px Georgia, serif";
@@ -1388,6 +1388,7 @@ function render() {
       "You Mastered the Cuckoo Solenoid",
       [
         `Final Score: ${gameState.score}`,
+        `Best Score: ${gameState.bestScore}`,
         `Peak Combo: x${gameState.maxCombo}`,
         `Time Remaining: ${gameState.timer.toFixed(1)}s`,
         "The full ten-level campaign is complete!",
