@@ -1530,6 +1530,14 @@ window.addEventListener("mouseup", () => {
 });
 
 window.addEventListener("keydown", (e) => {
+  if (
+    e.repeat &&
+    ["KeyM", "KeyP", "KeyR", "Space", "Digit1", "Digit2", "Digit3", "Digit4",
+      "Numpad1", "Numpad2", "Numpad3", "Numpad4"].includes(e.code)
+  ) {
+    return;
+  }
+
   sound.ensureContext();
   gameState.keys[e.code] = true;
 
