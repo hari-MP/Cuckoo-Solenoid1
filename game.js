@@ -1219,15 +1219,28 @@ function drawHUD() {
   ctx.font = "bold 28px Georgia, serif";
   ctx.fillText(`${gameState.timer.toFixed(1)}s`, W / 2, 33);
 
-  // Right: Combo, Passes Left, Buttons
+  // Right: Combo, Combo Meter, Passes Left, Buttons
+  const statsRightX = W - 362;
   ctx.textAlign = "right";
   ctx.fillStyle = gameState.combo > 1 ? "#ffe066" : "#d9c29c";
-  ctx.font = "bold 18px Georgia, serif";
-  ctx.fillText(`Combo: x${gameState.combo}`, W - 260, 23);
+  ctx.font = "bold 17px Georgia, serif";
+  ctx.fillText(`Combo: x${gameState.combo}`, statsRightX, 18);
+
+  // Combo meter bar (x1 to x8)
+  const meterW = 92;
+  const meterX = statsRightX - meterW;
+  const meterY = 29;
+  ctx.fillStyle = "#2b1b0e";
+  ctx.fillRect(meterX, meterY, meterW, 6);
+  ctx.fillStyle = gameState.combo > 1 ? "#ffd859" : "#6b5030";
+  ctx.fillRect(meterX, meterY, (meterW * gameState.combo) / 8, 6);
+  ctx.strokeStyle = "#8a6230";
+  ctx.lineWidth = 1;
+  ctx.strokeRect(meterX, meterY, meterW, 6);
 
   ctx.fillStyle = "#a8e6b4";
-  ctx.font = "15px Georgia, serif";
-  ctx.fillText(`Passes Left: ${gameState.passesLeft}/${gameState.totalPasses}`, W - 260, 47);
+  ctx.font = "14px Georgia, serif";
+  ctx.fillText(`Passes Left: ${gameState.passesLeft}/${gameState.totalPasses}`, statsRightX, 50);
 
   // Interactive HUD buttons (Restart & Mute)
   gameState.uiButtons = [];
