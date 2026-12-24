@@ -1094,6 +1094,37 @@ function drawSolenoidCarriages() {
   }
 }
 
+function drawRhythmGauge() {
+  const cfg = LEVELS[gameState.level];
+  const gaugeW = 300;
+  const gaugeH = 10;
+  const gx = 676 - gaugeW / 2;
+  const gy = 506;
+  const sweetW = gaugeW * cfg.sweetSpotThreshold;
+  const needleNorm = Math.sin(gameState.pendulumTime); // -1..1
+  const needleX = 676 + needleNorm * (gaugeW / 2 - 6);
+
+  ctx.save();
+  ctx.fillStyle = "rgba(18, 10, 5, 0.85)";
+  ctx.strokeStyle = "#7a5329";
+  ctx.lineWidth = 1.5;
+  ctx.beginPath();
+  ctx.roundRect(gx, gy, gaugeW, gaugeH, 5);
+  ctx.fill();
+  ctx.stroke();
+
+  // Golden sweet-spot center zone
+  ctx.fillStyle = gameState.inSweetSpot ? "rgba(255, 224, 102, 0.9)" : "rgba(255, 200, 75, 0.35)";
+  ctx.fillRect(676 - sweetW / 2, gy + 1, sweetW, gaugeH - 2);
+
+  // Live needle
+  ctx.fillStyle = gameState.inSweetSpot ? "#ffffff" : "#5be7ff";
+  ctx.beginPath();
+  ctx.arc(needleX, gy + gaugeH / 2, 6, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.restore();
+}
+
 function drawPulses() {
   for (const p of gameState.pulses) {
     ctx.save();
@@ -1325,6 +1356,7 @@ function render() {
     drawSequenceBar();
     drawPinLocks();
     drawWeights();
+    drawRhythmGauge();
     drawSolenoidCarriages();
     drawPulses();
 
