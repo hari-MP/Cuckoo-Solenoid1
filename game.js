@@ -1404,6 +1404,16 @@ function render() {
     }
     ctx.globalAlpha = 1;
 
+    // Low-timer danger vignette
+    if (gameState.screen === "playing" && !gameState.paused && gameState.timer <= 8.0) {
+      const pulseAlpha = 0.14 + 0.1 * Math.sin(performance.now() * 0.009);
+      const vg = ctx.createRadialGradient(W / 2, H / 2, H * 0.35, W / 2, H / 2, W * 0.65);
+      vg.addColorStop(0, "rgba(0,0,0,0)");
+      vg.addColorStop(1, `rgba(210, 42, 24, ${pulseAlpha.toFixed(3)})`);
+      ctx.fillStyle = vg;
+      ctx.fillRect(0, 64, W, H - 108);
+    }
+
     drawHUD();
   }
 
