@@ -165,6 +165,7 @@ const gameState = {
   draggingNode: null,
   dragOffsetX: 0,
   dragMoved: false,
+  pointerPos: { x: -1, y: -1 },
   uiButtons: [],
 };
 
@@ -1275,17 +1276,23 @@ function drawHUD() {
 
 function drawButton(x, y, w, h, label, onClick, primary = false) {
   gameState.uiButtons.push({ x, y, w, h, onClick });
+  const hovered =
+    gameState.pointerPos.x >= x &&
+    gameState.pointerPos.x <= x + w &&
+    gameState.pointerPos.y >= y &&
+    gameState.pointerPos.y <= y + h;
+
   ctx.save();
   const grad = ctx.createLinearGradient(x, y, x, y + h);
   if (primary) {
-    grad.addColorStop(0, "#d9a23b");
-    grad.addColorStop(1, "#8c5b19");
+    grad.addColorStop(0, hovered ? "#f0ba4d" : "#d9a23b");
+    grad.addColorStop(1, hovered ? "#a87122" : "#8c5b19");
   } else {
-    grad.addColorStop(0, "#4a3019");
-    grad.addColorStop(1, "#26170b");
+    grad.addColorStop(0, hovered ? "#664324" : "#4a3019");
+    grad.addColorStop(1, hovered ? "#362110" : "#26170b");
   }
   ctx.fillStyle = grad;
-  ctx.strokeStyle = primary ? "#ffe082" : "#9c7338";
+  ctx.strokeStyle = primary ? "#ffe082" : hovered ? "#d4a652" : "#9c7338";
   ctx.lineWidth = primary ? 2 : 1.5;
   ctx.beginPath();
   ctx.roundRect(x, y, w, h, 6);
@@ -1599,8 +1606,9 @@ canvas.addEventListener("pointerdown", (e) => {
 });
 
 window.addEventListener("pointermove", (e) => {
-  if (gameState.draggingNode === null || gameState.screen !== "playing" || gameState.paused) return;
   const pos = getCanvasPos(e);
+  gameState.pointerPos = pos;
+  if (gameState.draggingNode === null || gameState.screen !== "playing" || gameState.paused) return;
   const c = gameState.carriages[gameState.draggingNode];
   if (!c) return;
 
