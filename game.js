@@ -1614,11 +1614,16 @@ window.addEventListener("keydown", (e) => {
     return;
   }
 
-  if (e.code === "KeyP" && gameState.screen === "playing") {
+  if ((e.code === "KeyP" || e.code === "Escape") && gameState.screen === "playing") {
     gameState.paused = !gameState.paused;
     gameState.draggingNode = null;
     gameState.keys = {};
     sound.playPause(gameState.paused);
+    return;
+  }
+
+  if (e.code === "Escape" && (gameState.screen === "lose" || gameState.screen === "win")) {
+    gameState.screen = "title";
     return;
   }
 
@@ -1631,10 +1636,17 @@ window.addEventListener("keydown", (e) => {
     return;
   }
 
-  if (gameState.screen === "title" && (e.code === "Enter" || e.code === "Space")) {
-    e.preventDefault();
-    startLevel(1, true);
-    return;
+  if (gameState.screen === "title") {
+    if (e.code === "Enter" || e.code === "Space" || e.code === "Digit1" || e.code === "Numpad1") {
+      e.preventDefault();
+      startLevel(1, true);
+      return;
+    }
+    if (e.code === "Digit2" || e.code === "Numpad2") {
+      e.preventDefault();
+      startLevel(2, true);
+      return;
+    }
   }
 
   if (gameState.screen === "level_clear" && (e.code === "Enter" || e.code === "Space")) {
