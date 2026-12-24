@@ -774,6 +774,35 @@ function drawPendulumBay() {
   ctx.textAlign = "center";
   ctx.fillText("CHIME PENDULUM", pivotX, 108);
 
+  // Carved cuckoo door & pop-out brass cuckoo on chime/clean pass
+  const peek = Math.max(gameState.chimeFlash, gameState.timerFlash);
+  ctx.fillStyle = "#2b190d";
+  ctx.strokeStyle = "#8a6230";
+  ctx.lineWidth = 1.5;
+  ctx.beginPath();
+  ctx.roundRect(pivotX - 18, 118, 36, 22, 4);
+  ctx.fill();
+  ctx.stroke();
+  if (peek > 0.08) {
+    ctx.save();
+    ctx.translate(pivotX, 129 - peek * 4);
+    ctx.fillStyle = "#ffe082";
+    ctx.beginPath();
+    ctx.ellipse(0, 0, 9, 6, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.beginPath();
+    ctx.arc(8, -4, 4.5, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = "#e87a24";
+    ctx.beginPath();
+    ctx.moveTo(12, -4);
+    ctx.lineTo(18, -2);
+    ctx.lineTo(12, 0);
+    ctx.closePath();
+    ctx.fill();
+    ctx.restore();
+  }
+
   // Decorative brass gear behind pivot
   drawBrassGear(pivotX, pivotY, 34, 14, gameState.pendulumTime * 0.4, "#4b3316", "#9f7634");
 
