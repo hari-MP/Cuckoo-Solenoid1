@@ -127,6 +127,9 @@ const gameState = {
   bestScore: 0,
   combo: 1,
   maxCombo: 1,
+  shotsFired: 0,
+  chimeHits: 0,
+  weightJams: 0,
   timer: 34.0,
   maxTimer: 60.0,
   passesLeft: 3,
@@ -284,6 +287,9 @@ function startLevel(levelNum, resetScore = false) {
   if (resetScore) {
     gameState.score = 0;
     gameState.maxCombo = 1;
+    gameState.shotsFired = 0;
+    gameState.chimeHits = 0;
+    gameState.weightJams = 0;
   }
 
   gameState.screen = "playing";
@@ -398,6 +404,7 @@ function fireSolenoid(nodeIndex) {
   gameState.selectedNode = nodeIndex;
 
   const supercharged = gameState.inSweetSpot;
+  gameState.shotsFired++;
   carriage.recoil = 10;
   carriage.glow = 1.0;
 
@@ -421,10 +428,16 @@ function fireSolenoid(nodeIndex) {
   );
 }
 
+function getChimeAccuracy() {
+  if (gameState.shotsFired <= 0) return 0;
+  return Math.round((gameState.chimeHits / gameState.shotsFired) * 100);
+}
+
 function advanceSequence(hitLock, pulse) {
   const cfg = LEVELS[gameState.level];
 
   if (pulse.supercharged) {
+    gameState.chimeHits++;
     gameState.combo = Math.min(8, gameState.combo + 1);
     gameState.maxCombo = Math.max(gameState.maxCombo, gameState.combo);
     const pts = 150 * gameState.combo;
@@ -1381,7 +1394,7 @@ function render() {
       `${LEVELS[gameState.level].name.replace(`LEVEL ${gameState.level}: `, "")} Calibrated`,
       [
         `Score: ${gameState.score}   •   Max Combo: x${gameState.maxCombo}`,
-        `Time Remaining: ${gameState.timer.toFixed(1)}s`,
+        `Chime Accuracy: ${getChimeAccuracy()}%   •   Time Remaining: ${gameState.timer.toFixed(1)}s`,
         `Next: ${nextLevel.name} • ${nextLevel.subtitle}`,
       ],
       [
@@ -1404,9 +1417,8 @@ function render() {
       "GRAND CLOCKWORK VICTORY!",
       "You Mastered the Cuckoo Solenoid",
       [
-        `Final Score: ${gameState.score}`,
-        `Best Score: ${gameState.bestScore}`,
-        `Peak Combo: x${gameState.maxCombo}`,
+        `Final Score: ${gameState.score}   •   Best: ${gameState.bestScore}`,
+        `Peak Combo: x${gameState.maxCombo}   •   Chime Accuracy: ${getChimeAccuracy()}%`,
         `Time Remaining: ${gameState.timer.toFixed(1)}s`,
         "The full ten-level campaign is complete!",
       ],
@@ -1431,7 +1443,7 @@ function render() {
       "Time Expired Before Calibration Finished",
       [
         `Reached: Level ${gameState.level}   •   Score: ${gameState.score}`,
-        `Passes Remaining: ${gameState.passesLeft}   •   Max Combo: x${gameState.maxCombo}`,
+        `Passes Remaining: ${gameState.passesLeft}   •   Max Combo: x${gameState.maxCombo}   •   Accuracy: ${getChimeAccuracy()}%`,
         "Press R anytime for an instant restart.",
       ],
       [
