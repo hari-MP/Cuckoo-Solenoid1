@@ -166,6 +166,20 @@ class SoundEngine {
     gain.connect(this.masterGain);
     osc.start(now);
     osc.stop(now + 0.3);
+
+    // Add shimmering fifth harmonic on high combos
+    if (inSweetSpot && combo >= 4) {
+      const overtone = ctx.createOscillator();
+      const overGain = ctx.createGain();
+      overtone.type = "sine";
+      overtone.frequency.setValueAtTime(freq * 1.5, now + 0.03);
+      overGain.gain.setValueAtTime(0.09, now + 0.03);
+      overGain.gain.exponentialRampToValueAtTime(0.001, now + 0.28);
+      overtone.connect(overGain);
+      overGain.connect(this.masterGain);
+      overtone.start(now + 0.03);
+      overtone.stop(now + 0.3);
+    }
   }
 
   /** Wrong pin-lock or off-sequence buzz */
