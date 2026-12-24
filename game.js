@@ -1030,8 +1030,31 @@ function drawSolenoidCarriages() {
     ctx.fillRect(c.trackMinX - 34, c.y + 16, 6, 22);
     ctx.fillRect(c.trackMaxX + 28, c.y + 16, 6, 22);
 
-    // Selection indicator
+    // Selection indicator + vertical aiming beam preview
     if (isSelected) {
+      let blockedY = 160;
+      let isBlocked = false;
+      for (const w of gameState.weights) {
+        if (c.x + 12 >= w.x && c.x - 12 <= w.x + w.w && w.y + w.h > blockedY) {
+          blockedY = Math.max(blockedY, w.y + w.h);
+          isBlocked = true;
+        }
+      }
+
+      ctx.save();
+      ctx.setLineDash([4, 7]);
+      ctx.lineWidth = 1.8;
+      ctx.strokeStyle = isBlocked
+        ? "rgba(255, 102, 78, 0.55)"
+        : gameState.inSweetSpot
+          ? "rgba(255, 224, 102, 0.45)"
+          : "rgba(77, 227, 255, 0.3)";
+      ctx.beginPath();
+      ctx.moveTo(c.x, drawY - c.h / 2 - 8);
+      ctx.lineTo(c.x, blockedY);
+      ctx.stroke();
+      ctx.restore();
+
       ctx.strokeStyle = gameState.inSweetSpot ? "#ffe066" : "#4de3ff";
       ctx.lineWidth = 2.5;
       ctx.beginPath();
