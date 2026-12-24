@@ -5,8 +5,16 @@
 class SoundEngine {
   constructor() {
     this.ctx = null;
-    this.muted = false;
+    this.muted = this.loadMutedPreference();
     this.masterGain = null;
+  }
+
+  loadMutedPreference() {
+    try {
+      return window.localStorage.getItem("cuckooSolenoidMuted") === "true";
+    } catch {
+      return false;
+    }
   }
 
   ensureContext() {
@@ -26,10 +34,34 @@ class SoundEngine {
 
   toggleMute() {
     this.muted = !this.muted;
+    try {
+      window.localStorage.setItem("cuckooSolenoidMuted", String(this.muted));
+    } catch {
+      // Ignore storage errors in restricted contexts
+    }
     if (this.masterGain && this.ctx) {
       this.masterGain.gain.setTargetAtTime(this.muted ? 0 : 0.45, this.ctx.currentTime, 0.02);
     }
     return this.muted;
+  }
+
+  /** Soft mechanical click when pausing or resuming */
+  playPause(isPaused) {
+    const ctx = this.ensureContext();
+    if (!ctx || this.muted) return;
+
+    const now = ctx.currentTime;
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.type = "triangle";
+    osc.frequency.setValueAtTime(isPaused ? 440 : 587.33, now);
+    osc.frequency.exponentialRampToValueAtTime(isPaused ? 311.13 : 698.46, now + 0.08);
+    gain.gain.setValueAtTime(0.14, now);
+    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.09);
+    osc.connect(gain);
+    gain.connect(this.masterGain);
+    osc.start(now);
+    osc.stop(now + 0.1);
   }
 
   /** Crisp clockwork escapement tick/tock */

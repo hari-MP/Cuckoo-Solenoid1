@@ -1235,6 +1235,7 @@ function drawHUD() {
     gameState.paused = !gameState.paused;
     gameState.draggingNode = null;
     gameState.keys = {};
+    sound.playPause(gameState.paused);
   });
   drawButton(W - 230, 14, 100, 36, "Restart (R)", () => startLevel(gameState.level, gameState.level === 1));
   drawButton(W - 118, 14, 98, 36, sound.muted ? "Muted (M)" : "Sound (M)", () => sound.toggleMute());
@@ -1617,6 +1618,7 @@ window.addEventListener("keydown", (e) => {
     gameState.paused = !gameState.paused;
     gameState.draggingNode = null;
     gameState.keys = {};
+    sound.playPause(gameState.paused);
     return;
   }
 
